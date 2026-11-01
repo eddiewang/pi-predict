@@ -30,6 +30,11 @@ export interface PredictConfig {
 	dailyBudget: number;
 	/** Two predictions in a row that read less than this share of their prompt from the cache pause the session. */
 	minCacheReadRatio: number;
+	/**
+	 * No model request when the session model matches one of these patterns. A pattern matches the model id
+	 * (`claude-*`) or `provider/id` (`anthropic/*`); `*` matches any characters.
+	 */
+	excludeModels: string[];
 }
 
 export const DEFAULT_CONFIG: Readonly<PredictConfig> = Object.freeze({
@@ -40,6 +45,7 @@ export const DEFAULT_CONFIG: Readonly<PredictConfig> = Object.freeze({
 	maxCostPerPrediction: 0.4,
 	dailyBudget: 10,
 	minCacheReadRatio: 0.8,
+	excludeModels: [],
 });
 
 type Validator = (value: unknown) => boolean;
@@ -56,6 +62,8 @@ const numberIn =
 		value >= min &&
 		value <= max &&
 		(!integer || Number.isInteger(value));
+const stringList: Validator = (value) =>
+	Array.isArray(value) && value.every((item) => typeof item === "string" && item.trim() !== "");
 
 const VALIDATORS: Readonly<Record<keyof PredictConfig, Validator>> = {
 	enabled: isBoolean,
@@ -65,7 +73,25 @@ const VALIDATORS: Readonly<Record<keyof PredictConfig, Validator>> = {
 	maxCostPerPrediction: numberIn(0, 100),
 	dailyBudget: numberIn(0, 10_000),
 	minCacheReadRatio: numberIn(0, 1),
+	excludeModels: stringList,
 };
+
+function globPattern(glob: string): RegExp {
+	const source = glob
+		.split("*")
+		.map((part) => part.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"))
+		.join(".*");
+	return new RegExp(`^${source}$`);
+}
+
+/** The first pattern of `excludeModels` that matches the model, or undefined. */
+export function excludedBy(config: PredictConfig, model: { provider: string; id: string }): string | undefined {
+	const full = `${model.provider}/${model.id}`;
+	return config.excludeModels.find((pattern) => {
+		const regex = globPattern(pattern);
+		return regex.test(model.id) || regex.test(full);
+	});
+}
 
 export interface LoadedConfig {
 	config: PredictConfig;

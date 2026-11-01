@@ -176,6 +176,7 @@ pi-predict makes no request in these cases:
 - Pi is busy or has queued messages
 - the editor has a draft
 - the run did not end with a normal reply
+- the session model matches `excludeModels`
 - the model's API has no prefix check
 - the estimated price is above `maxCostPerPrediction`
 - the predictions of the day (from all Pi processes) used up `dailyBudget`
@@ -196,6 +197,7 @@ pi-predict makes no request in these cases:
 | `maxCostPerPrediction` | `0.40` | Dollars. |
 | `dailyBudget` | `10` | Dollars per local day. |
 | `minCacheReadRatio` | `0.8` | The minimum share of the prompt read from the cache. |
+| `excludeModels` | `[]` | Patterns of session models that get no predictions, such as `"claude-*"` or `"openai/*"`. A pattern matches the model id or `provider/id`, and `*` matches any characters. |
 
 </details>
 
