@@ -181,17 +181,6 @@ describe("skips", () => {
 		expect(exchanges).toHaveLength(1);
 	});
 
-	it("makes no request when the session model is in excludeModels", async () => {
-		const h = await start({ config: { excludeModels: ["tes*"] } });
-		const exchanges: Exchange[] = [];
-		h.faux.setResponses([provider(exchanges, "Done."), provider(exchanges, "unused")]);
-		await h.session.prompt("hi");
-		await h.settle();
-		expect(exchanges).toHaveLength(1);
-		expect(predictions(h)).toEqual([]);
-		expect(await h.command("/predict")).toContain('matches "tes*" in excludeModels');
-	});
-
 	it("keeps to the price cap and the daily budget", async () => {
 		const h = await start();
 		mkdirSync(h.agentDir, { recursive: true });

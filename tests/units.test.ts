@@ -3,7 +3,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import type { Api, Model } from "@earendil-works/pi-ai";
 import { afterEach, describe, expect, it } from "vitest";
-import { DEFAULT_CONFIG, excludedBy, loadConfig, saveEnabled } from "../src/config.ts";
+import { DEFAULT_CONFIG, loadConfig, saveEnabled } from "../src/config.ts";
 import { checkPrefix } from "../src/guard.ts";
 import { computeStats, type LogLine } from "../src/log.ts";
 import { classifyOutcome } from "../src/outcome.ts";
@@ -190,21 +190,6 @@ describe("config and stats", () => {
 			extra: 1,
 			enabled: false,
 		});
-	});
-
-	it("matches excludeModels against the model id and provider/id", () => {
-		const dir = mkdtempSync(join(tmpdir(), "pi-predict-config-"));
-		dirs.push(dir);
-		writeFileSync(join(dir, "pi-predict.json"), JSON.stringify({ excludeModels: ["muse-*", "bad", 3] }));
-		expect(loadConfig(dir).warnings).toEqual(['pi-predict.json: invalid "excludeModels"; using []']);
-
-		const config = { ...DEFAULT_CONFIG, excludeModels: ["muse-*", "openai/*", "a.b"] };
-		expect(excludedBy(config, { provider: "meta", id: "muse-wonder-full-1.0" })).toBe("muse-*");
-		expect(excludedBy(config, { provider: "openai", id: "gpt-6.1-sol" })).toBe("openai/*");
-		expect(excludedBy(config, { provider: "anthropic", id: "claude-opus-5-5" })).toBeUndefined();
-		// Only `*` is a wildcard.
-		expect(excludedBy(config, { provider: "x", id: "aXb" })).toBeUndefined();
-		expect(excludedBy(DEFAULT_CONFIG, { provider: "meta", id: "muse-wonder-1.0" })).toBeUndefined();
 	});
 
 	it("sums requests, costs, and outcomes", () => {

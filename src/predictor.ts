@@ -16,7 +16,7 @@ import {
 	lastPromptTokens,
 	RequestCapture,
 } from "./capture.ts";
-import { excludedBy, type PredictConfig } from "./config.ts";
+import type { PredictConfig } from "./config.ts";
 import { LineDisplay, type PredictionDisplay } from "./display.ts";
 import type { HistorySource } from "./history.ts";
 import { appendLog, localDay, type PredictionLine, spentToday } from "./log.ts";
@@ -144,8 +144,6 @@ export class SessionPredictor {
 		if (final.stopReason !== "stop") return `the run ended with "${final.stopReason}"`;
 		const model = ctx.model as Model<Api> | undefined;
 		if (!model) return "no model";
-		const excluded = excludedBy(this.config, model);
-		if (excluded) return `the model ${model.provider}/${model.id} matches "${excluded}" in excludeModels`;
 		const plan = planRequest(model, this.options.pi.getThinkingLevel());
 		if (!plan.ok) return plan.reason;
 		const last = this.capture.lastRequest;

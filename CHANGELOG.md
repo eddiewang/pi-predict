@@ -7,12 +7,6 @@ version can contain breaking changes.
 
 ## [Unreleased]
 
-### Added
-
-- `excludeModels` in `pi-predict.json`: patterns of session models that get
-  no predictions. A pattern matches the model id or `provider/id`, and `*`
-  matches any characters.
-
 ## [0.1.1] - 2026-10-12
 
 ### Added
