@@ -23,7 +23,7 @@
     "url": "https://github.com/eddiewang/pi-predict/issues"
   },
   "scripts": {
-    "check": "biome check --error-on-warnings . && tsc -p tsconfig.json",
+    "check": "sh scripts/ci-env.sh && biome check --error-on-warnings . && tsc -p tsconfig.json",
     "typecheck": "tsc -p tsconfig.json",
     "test": "vitest run",
     "test:sdk": "node --disable-warning=ExperimentalWarning scripts/test-sdk.ts",
